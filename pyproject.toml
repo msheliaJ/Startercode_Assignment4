@@ -1,7 +1,42 @@
 [build-system]
-requires=["setuptools>=61"]
-build-backend="setuptools.build_meta"
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name="movie-booking-system"
-version="1.0.0"
-description="Assignment starter repository"
+name = "movie-booking-system"
+version = "1.0.0"
+description = "Movie Ticket Booking System - CSCN73010 Assignment 4 (packaging and acceptance testing)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Joshua" }]
+keywords = ["movie", "booking", "tickets", "acceptance-testing"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+# The application itself has no runtime dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+# Install with: pip install -e ".[test]"
+test = ["pytest>=7", "pytest-bdd>=6"]
+
+[project.scripts]
+# Creates a "movie-booking" command when the package is installed.
+movie-booking = "movie_booking.cli:main"
+
+[project.urls]
+Repository = "https://github.com/msheliaJ/Startercode_Assignment4"
+
+[tool.setuptools.packages.find]
+# src layout: only the movie_booking package is shipped in the sdist/wheel.
+where = ["src"]
+include = ["movie_booking*"]
+
+[tool.pytest.ini_options]
+# "src" for the application, "." so the test-only drivers package is importable.
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+bdd_features_base_dir = "tests/acceptance/features"
