@@ -1,8 +1,38 @@
-# Movie Ticket Booking System
+# Movie Booking System
 
-CSCN73010 Software Quality III — Assignment 4: packaging and automated acceptance testing.
+A Python command-line app that books movie tickets and enforces a set of business rules. It is packaged with pip and covered by unit tests and Given/When/Then acceptance tests.
 
-Repository: https://github.com/msheliaJ/Startercode_Assignment4
+Built for CSCN73010 (Software Quality III: Build and Release) at Conestoga College, Assignment 4.
+
+![Demo output showing one booking per business rule](docs/demo.png)
+
+## Technologies
+
+| Area | Tools |
+|---|---|
+| Language | Python 3.8+ (no runtime dependencies) |
+| Packaging | setuptools, `pyproject.toml`, wheel and source distribution |
+| Command line | argparse |
+| Testing | pytest, pytest-bdd, Gherkin |
+
+## What I built
+
+The course supplied starter code for the booking logic. I added:
+
+- **Packaging:** an installable package with a `movie-booking` command
+- **Command line:** a demo mode, single bookings from arguments, and exit codes for success and rejection
+- **Acceptance tests:** eight Given/When/Then scenarios, including boundary and sold-out cases
+- **Application driver:** a layer that keeps the test steps independent of the application classes
+
+## Quick start
+
+```
+git clone https://github.com/msheliaJ/Startercode_Assignment4.git
+cd Startercode_Assignment4
+pip install -e ".[test]"
+movie-booking
+pytest -v
+```
 
 ## Business rules
 
@@ -11,6 +41,19 @@ Repository: https://github.com/msheliaJ/Startercode_Assignment4
 3. Customers cannot book more tickets than available seats.
 4. Successful bookings reduce the available seat count.
 5. Sold-out movies cannot accept additional bookings.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    F["booking.feature<br/>Given/When/Then scenarios"] --> S["test_booking_acceptance.py<br/>step definitions"]
+    S --> D["booking_driver.py<br/>application driver"]
+    D --> P["movie_booking package<br/>Movie, Customer, BookingSystem"]
+    U["Unit tests"] --> P
+    C["cli.py<br/>movie-booking command"] --> P
+```
+
+The step definitions never import the application classes. Only the driver knows how the system is built, which method books tickets and how error messages are worded. If the implementation changes, only the driver needs updating.
 
 ## Project layout
 
@@ -21,13 +64,14 @@ src/movie_booking/              The distributable package
     movie.py, customer.py, booking_system.py   Business logic
     cli.py                      Console entry point (movie-booking command)
     __main__.py                 Enables `python -m movie_booking`
+docs/demo.png                   Demo output
 drivers/booking_driver.py       Application Driver Layer (test-only, not packaged)
 tests/unit/                     Unit tests
 tests/acceptance/features/booking.feature      Given/When/Then scenarios (Gherkin)
 tests/acceptance/test_booking_acceptance.py    Step definitions (pytest-bdd)
 ```
 
-## Task 1 — Packaging commands
+## Build and install
 
 Run from the repository root. On Windows, use `python`; on macOS/Linux, use `python3`.
 
@@ -94,7 +138,7 @@ Running `movie-booking` with no arguments runs a demo that triggers each busines
 deactivate
 ```
 
-## Task 2 — Running the tests
+## Run the tests
 
 From the repository root, in any virtual environment:
 
@@ -119,19 +163,6 @@ pytest -v tests/acceptance      # acceptance tests only
 | 7 | Sold-out movie cannot accept bookings | Failure | 5 |
 | 8 | Movie sold out by an earlier booking rejects the next customer | Failure | 4, 5 |
 
-### Architecture
+## Author
 
-```
-booking.feature  (Given/When/Then: business intent)
-      │
-      ▼
-test_booking_acceptance.py  (step definitions: parse text, call driver)
-      │
-      ▼
-drivers/booking_driver.py  (Application Driver: business-language API,
-      │                     maps app messages to RejectionReason)
-      ▼
-movie_booking package  (Movie, Customer, BookingSystem)
-```
-
-The step definitions never import the application classes. Only the driver knows how the system is constructed, which method books tickets, what the result dict looks like and how error messages are worded. If the implementation changes, only the driver needs updating.
+Joshua Mshelia · [GitHub](https://github.com/msheliaJ)
